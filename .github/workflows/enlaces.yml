@@ -1,0 +1,22 @@
+# Revisa los enlaces de README.md cuando cambia y una vez al mes.
+name: Enlaces
+
+on:
+  pull_request:
+    paths: ["README.md", "herramientas/revisar_enlaces.py"]
+  schedule:
+    - cron: "0 14 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  enlaces:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python herramientas/revisar_enlaces.py
