@@ -37,3 +37,7 @@ Si no estás seguro de en qué sección va, o querés proponer una sección nuev
 ## Enlaces caídos
 
 Si encontrás uno que ya no funciona, abrí un issue con el nombre del recurso, o mandá el PR con el enlace nuevo o quitándolo.
+
+## Antes de mandar el PR
+
+Corré `python herramientas/revisar_enlaces.py`. Avisa de enlaces rotos. El mismo chequeo corre solo en cada PR que toca el README y una vez al mes.
