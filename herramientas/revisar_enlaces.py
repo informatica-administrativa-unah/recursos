@@ -3,10 +3,12 @@
 Uso:  python herramientas/revisar_enlaces.py
 Sale con error solo si un enlace da 404 o 410 o no responde.
 Los 403 y 429 se avisan pero no fallan: muchos sitios bloquean a los programas.
+Los 5xx se reintentan una vez; si siguen, se avisan (suelen ser caídas pasajeras).
 Solo usa la biblioteca estándar de Python.
 """
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -39,6 +41,15 @@ def main():
     urls = sorted(set(ENLACE.findall(texto)))
     with ThreadPoolExecutor(max_workers=8) as pool:
         resultados = list(pool.map(estado, urls))
+    # Un 5xx suele ser pasajero (GitHub responde 503 a los runners con muchas visitas):
+    # se reintenta uno por uno con pausa, y si sigue igual se avisa en vez de fallar.
+    for i, (u, s) in enumerate(resultados):
+        if isinstance(s, int) and s >= 500:
+            time.sleep(5)
+            resultados[i] = estado(u)
+    for u, s in resultados:
+        if isinstance(s, int) and s >= 500:
+            AVISAR.add(s)
     malos = [(u, s) for u, s in resultados if not (isinstance(s, int) and (s < 400 or s in AVISAR))]
     avisos = [(u, s) for u, s in resultados if isinstance(s, int) and s in AVISAR]
     for u, s in avisos:
